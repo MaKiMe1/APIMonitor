@@ -1,11 +1,11 @@
 package com.makime.monitor.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.util.concurrent.ScheduledFuture;
 
 @Entity
 @NoArgsConstructor
@@ -18,7 +18,14 @@ public class APIEndpoint {
 
     private String uri;
 
-    public APIEndpoint(String uri) {
+    private long interval;
+
+    @Setter
+    @Transient
+    private ScheduledFuture<?> task;
+
+    public APIEndpoint(String uri, long interval) {
         this.uri = uri;
+        this.interval = interval;
     }
 }

@@ -2,7 +2,9 @@ package com.makime.monitor.service;
 
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.repository.APIEndpointRepository;
+import com.makime.monitor.scheduler.ScheduledTasks;
 import com.makime.monitor.service.shared.APIEndpointService;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,10 +19,29 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     @Autowired
     private APIEndpointRepository apiEndpointRepository;
 
+    @Autowired
+    private ScheduledTasks scheduledTasks;
+
+    @PostConstruct
+    public void init() {
+        apiEndpointRepository.findAll().forEach(apiEndpoint ->
+            scheduledTasks.schedule(apiEndpoint));
+    }
+
     @Override
-    public void createAPIEndpoint(String body) {
-        apiEndpointRepository.save(new APIEndpoint(body));
-        log.info("new API Endpoint created for {}", body);
+    public void createAPIEndpoint(String uri, long interval) {
+        APIEndpoint apiEndpoint = new APIEndpoint(uri, interval);
+        apiEndpointRepository.save(apiEndpoint);
+        scheduledTasks.schedule(apiEndpoint);
+        log.info("new API Endpoint created for {}", uri);
+    }
+
+    @Override
+    public void removeAPIEndpoint(int id) {
+        APIEndpoint apiEndpoint = apiEndpointRepository.findById(id).get();
+        scheduledTasks.cancel(apiEndpoint);
+        apiEndpointRepository.delete(apiEndpoint);
+        log.info("API Endpoint deleted for {}", apiEndpoint.getUri());
     }
 
     @Override
