@@ -24,8 +24,14 @@ public class APIEndpoint {
     @Transient
     private ScheduledFuture<?> task;
 
+    @Setter
+    @OneToOne
+    private HistoricResult lastResponse;
+
     public APIEndpoint(String uri, long interval) {
         this.uri = uri;
         this.interval = interval;
     }
 }
+
+

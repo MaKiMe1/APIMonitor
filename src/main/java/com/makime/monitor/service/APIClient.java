@@ -1,7 +1,7 @@
 package com.makime.monitor.service;
 
+import com.makime.monitor.entity.HistoricResult;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -16,7 +16,7 @@ public class APIClient {
         this.restClient = restClientBuilder.build();
     }
 
-    public ResponseResult makeRequest(String uri) {
+    public HistoricResult makeRequest(String uri) {
         long startTime = System.nanoTime();
         ResponseEntity<String> response = this.restClient
                 .get()
@@ -24,10 +24,7 @@ public class APIClient {
                 .retrieve()
                 .toEntity(String.class);
         long elapsedTime = (System.nanoTime() - startTime)/1_000_000;
-        log.info("Request to {} returned {} and took {} s", uri, response.getStatusCode(), elapsedTime);
-        return new ResponseResult(response.getStatusCode(), elapsedTime);
+        log.debug("Request to {} returned {} and took {} ms", uri, response.getStatusCode(), elapsedTime);
+        return new HistoricResult(response.getStatusCode().value(), elapsedTime);
     }
-
-
-    public record ResponseResult(HttpStatusCode status, long elapsedTime) {}
 }

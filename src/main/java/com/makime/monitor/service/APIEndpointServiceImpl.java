@@ -1,7 +1,9 @@
 package com.makime.monitor.service;
 
 import com.makime.monitor.entity.APIEndpoint;
+import com.makime.monitor.entity.HistoricResult;
 import com.makime.monitor.repository.APIEndpointRepository;
+import com.makime.monitor.repository.HistoricResultRepository;
 import com.makime.monitor.scheduler.ScheduledTasks;
 import com.makime.monitor.service.shared.APIEndpointService;
 import jakarta.annotation.PostConstruct;
@@ -20,19 +22,28 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     private APIEndpointRepository apiEndpointRepository;
 
     @Autowired
+    private HistoricResultRepository historicResultRepository;
+
+    @Autowired
     private ScheduledTasks scheduledTasks;
 
     @PostConstruct
     public void init() {
         apiEndpointRepository.findAll().forEach(apiEndpoint ->
-            scheduledTasks.schedule(apiEndpoint));
+            scheduledTasks.schedule(apiEndpoint, this::setLastResponse));
+    }
+
+    private void setLastResponse(APIEndpoint apiEndpoint, HistoricResult historicResult) {
+        apiEndpoint.setLastResponse(historicResult);
+        historicResultRepository.save(historicResult);
+        apiEndpointRepository.save(apiEndpoint);
     }
 
     @Override
     public void createAPIEndpoint(String uri, long interval) {
         APIEndpoint apiEndpoint = new APIEndpoint(uri, interval);
         apiEndpointRepository.save(apiEndpoint);
-        scheduledTasks.schedule(apiEndpoint);
+        scheduledTasks.schedule(apiEndpoint, this::setLastResponse);
         log.info("new API Endpoint created for {}", uri);
     }
 
