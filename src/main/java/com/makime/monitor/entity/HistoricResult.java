@@ -7,6 +7,9 @@ import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -21,6 +24,9 @@ public class HistoricResult {
     private int status;
 
     private long elapsedTime;
+
+    @CreationTimestamp
+    private Instant createdAt;
 
     public HistoricResult(int statusCode, long elapsedTime) {
         this.status = statusCode;
