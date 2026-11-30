@@ -1,7 +1,9 @@
 import './App.css'
 import {StatusIndicator} from "./components/StatusIndicator.jsx";
+import {useWebsocket} from "./hooks/useWebsocket.jsx";
 
 function App() {
+    const { websocket, payload } = useWebsocket()
 
   return (
       <div className="App">
