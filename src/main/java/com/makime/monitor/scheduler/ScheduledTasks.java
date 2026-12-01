@@ -1,11 +1,10 @@
 package com.makime.monitor.scheduler;
 
+import com.makime.monitor.api.APIClient;
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.HistoricResult;
-import com.makime.monitor.service.APIClient;
 import com.makime.monitor.websocket.EndpointMessage;
 import com.makime.monitor.websocket.WebSocketHandler;
-import com.makime.monitor.websocket.WebSocketService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -39,7 +38,7 @@ public class ScheduledTasks {
             log.debug(historicResult.toString());
             afterExecution.accept(apiEndpoint, historicResult);
             try {
-                webSocketService.sendMessage(new EndpointMessage(apiEndpoint.getUri(), historicResult.getStatus(), historicResult.getElapsedTime(), historicResult.getCreatedAt()));
+                webSocketService.sendMessage(new EndpointMessage(apiEndpoint, historicResult));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

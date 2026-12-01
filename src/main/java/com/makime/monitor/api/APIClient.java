@@ -1,4 +1,4 @@
-package com.makime.monitor.service;
+package com.makime.monitor.api;
 
 import com.makime.monitor.entity.HistoricResult;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class APIClient {
         long startTime = System.nanoTime();
         ResponseEntity<String> response = this.restClient
                 .get()
-                .uri("https://dogapi.dog/api/v2/facts") //TODO: remove testing api
+                .uri(uri)
                 .retrieve()
                 .toEntity(String.class);
         long elapsedTime = (System.nanoTime() - startTime)/1_000_000;

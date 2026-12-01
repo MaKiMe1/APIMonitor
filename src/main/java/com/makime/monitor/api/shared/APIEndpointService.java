@@ -1,4 +1,4 @@
-package com.makime.monitor.service.shared;
+package com.makime.monitor.api.shared;
 
 
 import com.makime.monitor.entity.APIEndpoint;

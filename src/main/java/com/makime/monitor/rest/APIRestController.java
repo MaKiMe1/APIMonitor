@@ -1,8 +1,8 @@
-package com.makime.monitor.controller;
+package com.makime.monitor.rest;
 
+import com.makime.monitor.api.shared.APIEndpointService;
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.dto.APIEndpointRequest;
-import com.makime.monitor.service.shared.APIEndpointService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

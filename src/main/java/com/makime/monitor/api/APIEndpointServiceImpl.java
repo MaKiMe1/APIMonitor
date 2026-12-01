@@ -1,11 +1,11 @@
-package com.makime.monitor.service;
+package com.makime.monitor.api;
 
+import com.makime.monitor.api.shared.APIEndpointService;
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.HistoricResult;
 import com.makime.monitor.repository.APIEndpointRepository;
 import com.makime.monitor.repository.HistoricResultRepository;
 import com.makime.monitor.scheduler.ScheduledTasks;
-import com.makime.monitor.service.shared.APIEndpointService;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

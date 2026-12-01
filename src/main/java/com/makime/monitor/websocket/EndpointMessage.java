@@ -1,18 +1,29 @@
 package com.makime.monitor.websocket;
 
-import lombok.AllArgsConstructor;
+import com.makime.monitor.entity.APIEndpoint;
+import com.makime.monitor.entity.HistoricResult;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
 
-@AllArgsConstructor
+@NoArgsConstructor
 @Getter
 @Setter
 public class EndpointMessage {
 
+    private int id;
     private String uri;
     private int status;
     private long elapsedTime;
     private Instant timestamp;
+
+    public EndpointMessage(APIEndpoint apiEndpoint, HistoricResult historicResult) {
+        this.id = apiEndpoint.getId();
+        this.uri = apiEndpoint.getUri();
+        this.status = historicResult.getStatus();
+        this.elapsedTime = historicResult.getElapsedTime();
+        this.timestamp = historicResult.getCreatedAt();
+    }
 }
