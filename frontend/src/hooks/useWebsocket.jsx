@@ -1,17 +1,22 @@
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 
 export function useWebsocket(url, onMessage) {
     const [error, setError] = useState(null)
+    const onMessageRef = useRef(onMessage)
 
+    useEffect(() => {
+        onMessageRef.current = onMessage;
+    }, [onMessage]);
 
-    let websocket
+    useEffect(() => {
+        let websocket
 
-    const connect = () => {
-        websocket = new WebSocket(url)
-        // websocket.onopen = () => {console.log("ws connected")}
-        websocket.onmessage = (e) => {onMessage(e)}
-    }
+        const connect = () => {
+            websocket = new WebSocket(url)
+            // websocket.onopen = () => {console.log("ws connected")}
+            websocket.onmessage = (e) => {onMessageRef.current(e)}
+        }
 
-    connect()
-
+        connect()
+    })
 }
