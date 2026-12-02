@@ -10,13 +10,24 @@ export function useWebsocket(url, onMessage) {
 
     useEffect(() => {
         let websocket
+        let timer
+        let closed = false
 
         const connect = () => {
             websocket = new WebSocket(url)
             // websocket.onopen = () => {console.log("ws connected")}
             websocket.onmessage = (e) => {onMessageRef.current(e)}
+            websocket.onclose = () => {
+                if (!closed) timer = setTimeout(connect, 5000)
+            }
         }
 
         connect()
+
+        return () => {
+            closed = true
+            clearTimeout(timer)
+            websocket.close()
+        }
     })
 }
