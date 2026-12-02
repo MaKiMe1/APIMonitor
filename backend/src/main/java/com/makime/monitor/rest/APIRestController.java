@@ -21,6 +21,12 @@ public class APIRestController {
         return ResponseEntity.ok("API Endpoint Created");
     }
 
+    @PutMapping("{id}/edit")
+    public ResponseEntity<String> editAPIEndpoint(@PathVariable int id, @RequestBody APIEndpointRequest apiEndpointRequest) {
+        apiEndpointService.updateAPIEndpoint(id, apiEndpointRequest.getUri(), apiEndpointRequest.getInterval());
+        return ResponseEntity.ok("API Endpoint Updated");
+    }
+
     @GetMapping("allendpoints")
     public ResponseEntity<List<APIEndpoint>> getAllAPIEndpoints() {
         return ResponseEntity.ok(apiEndpointService.getAllAPIEndpoints());

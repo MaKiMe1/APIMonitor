@@ -40,7 +40,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     }
 
     @Override
-    public void createAPIEndpoint(String uri, long interval) {
+    public void createAPIEndpoint(String uri, int interval) {
         APIEndpoint apiEndpoint = new APIEndpoint(uri, interval);
         apiEndpointRepository.save(apiEndpoint);
         scheduledTasks.schedule(apiEndpoint, this::setLastResponse);
@@ -64,5 +64,10 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     public APIEndpoint getAPIEndpoint(int id) {
         Optional<APIEndpoint> endpointOptional = apiEndpointRepository.findById(id);
         return endpointOptional.orElse(null);
+    }
+
+    @Override
+    public void updateAPIEndpoint(int id, String uri, int interval) {
+
     }
 }

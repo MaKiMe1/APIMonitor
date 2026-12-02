@@ -6,5 +6,5 @@ import lombok.Getter;
 public class APIEndpointRequest {
 
     private String uri;
-    private long interval;
+    private int interval;
 }

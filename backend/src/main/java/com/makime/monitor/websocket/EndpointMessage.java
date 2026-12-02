@@ -18,6 +18,7 @@ public class EndpointMessage {
     private int status;
     private long elapsedTime;
     private Instant timestamp;
+    private int interval;
 
     public EndpointMessage(APIEndpoint apiEndpoint, HistoricResult historicResult) {
         this.id = apiEndpoint.getId();
@@ -25,5 +26,6 @@ public class EndpointMessage {
         this.status = historicResult.getStatus();
         this.elapsedTime = historicResult.getElapsedTime();
         this.timestamp = historicResult.getCreatedAt();
+        this.interval = apiEndpoint.getInterval();
     }
 }

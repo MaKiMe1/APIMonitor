@@ -18,7 +18,7 @@ public class APIEndpoint {
 
     private String uri;
 
-    private long interval;
+    private int interval;
 
     @Setter
     @Transient
@@ -28,7 +28,7 @@ public class APIEndpoint {
     @OneToOne
     private HistoricResult lastResponse;
 
-    public APIEndpoint(String uri, long interval) {
+    public APIEndpoint(String uri, int interval) {
         this.uri = uri;
         this.interval = interval;
     }
