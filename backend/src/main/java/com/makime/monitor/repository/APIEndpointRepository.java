@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface APIEndpointRepository extends JpaRepository<APIEndpoint, Integer> {
+
+    APIEndpoint findById(int id);
 }

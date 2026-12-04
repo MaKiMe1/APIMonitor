@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface APIEndpointService {
 
+    void sendRequest(APIEndpoint apiEndpoint);
+
     void createAPIEndpoint(String uri, int interval);
 
     void removeAPIEndpoint(int id);

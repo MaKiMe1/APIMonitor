@@ -14,3 +14,6 @@ server:
 logging:
   level:
     ROOT: INFO
+app:
+  cors:
+    allowed-origins: http://localhost:5173

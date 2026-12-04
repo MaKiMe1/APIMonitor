@@ -27,6 +27,12 @@ public class APIRestController {
         return ResponseEntity.ok("API Endpoint Updated");
     }
 
+    @DeleteMapping("{id}/delete")
+    public ResponseEntity<String> deleteAPIEndpoint(@PathVariable int id) {
+        apiEndpointService.removeAPIEndpoint(id);
+        return ResponseEntity.ok("API Endpoint Deleted");
+    }
+
     @GetMapping("allendpoints")
     public ResponseEntity<List<APIEndpoint>> getAllAPIEndpoints() {
         return ResponseEntity.ok(apiEndpointService.getAllAPIEndpoints());

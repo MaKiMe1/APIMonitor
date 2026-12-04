@@ -10,6 +10,7 @@ import java.util.concurrent.ScheduledFuture;
 @Entity
 @NoArgsConstructor
 @Getter
+@Setter
 public class APIEndpoint {
 
     @Id
@@ -20,11 +21,9 @@ public class APIEndpoint {
 
     private int interval;
 
-    @Setter
     @Transient
     private ScheduledFuture<?> task;
 
-    @Setter
     @OneToOne
     private HistoricResult lastResponse;
 

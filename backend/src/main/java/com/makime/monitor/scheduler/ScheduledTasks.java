@@ -1,20 +1,15 @@
 package com.makime.monitor.scheduler;
 
-import com.makime.monitor.api.APIClient;
 import com.makime.monitor.entity.APIEndpoint;
-import com.makime.monitor.entity.HistoricResult;
-import com.makime.monitor.websocket.EndpointMessage;
-import com.makime.monitor.websocket.WebSocketHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.time.Duration;
 import java.util.concurrent.ScheduledFuture;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 @Service
 @Slf4j
@@ -24,24 +19,11 @@ public class ScheduledTasks {
     @Autowired
     private TaskScheduler taskScheduler;
 
-    @Autowired
-    private APIClient apiClient;
-
-    @Autowired
-    private WebSocketHandler webSocketService;
-
-    public void schedule(APIEndpoint apiEndpoint, BiConsumer<APIEndpoint, HistoricResult> afterExecution) {
+    public void schedule(APIEndpoint apiEndpoint, Consumer<APIEndpoint> task) {
         cancel(apiEndpoint);
         ScheduledFuture<?> future = taskScheduler.scheduleAtFixedRate(
         () -> {
-            HistoricResult historicResult = apiClient.makeRequest(apiEndpoint.getUri());
-            log.debug(historicResult.toString());
-            afterExecution.accept(apiEndpoint, historicResult);
-            try {
-                webSocketService.sendMessage(new EndpointMessage(apiEndpoint, historicResult));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+            task.accept(apiEndpoint);
         }, Duration.ofSeconds(apiEndpoint.getInterval())
         );
         apiEndpoint.setTask(future);
