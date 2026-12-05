@@ -2,6 +2,7 @@ import './index.css'
 import {useWebsocket} from "./hooks/useWebsocket.jsx";
 import ApiStatusCard from "./components/APIStatusCard.jsx";
 import {useCallback, useState} from "react";
+import {Statusbar} from "./components/Statusbar.jsx";
 
 function App() {
     const [ apis, setApis ] = useState({})
@@ -11,7 +12,7 @@ function App() {
         if (payload) setApis((prev) => ({ ...prev, [payload.id]: payload }))
     }
 
-    useWebsocket(`${import.meta.env.VITE_SOCKET_URL}/ws/endpoints`, onmessage)
+    const readyState = useWebsocket(`${import.meta.env.VITE_SOCKET_URL}/ws/endpoints`, onmessage)
 
     // const handleSave = useCallback(async (id, changes) => {
     //   await makeRequest('PUT', `${id}/endpoints`, changes)
@@ -23,7 +24,7 @@ function App() {
 
   return (
       <>
-          <Statusbar/>
+          <Statusbar readyState={readyState}/>
           <div className="flex w-full flex-col gap-3">
               {Object.values(apis).map((api) => (
                   <ApiStatusCard key={api.id}

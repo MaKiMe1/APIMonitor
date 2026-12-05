@@ -44,7 +44,6 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public void sendRequest(APIEndpoint apiEndpoint) {
-        apiEndpoint = getAPIEndpoint(apiEndpoint.getId());
         HistoricResult historicResult = apiClient.makeRequest(apiEndpoint.getUri());
         apiEndpoint.setLastResponse(historicResult);
         historicResultRepository.save(historicResult);
@@ -91,6 +90,8 @@ public class APIEndpointServiceImpl implements APIEndpointService {
         apiEndpoint.setUri(uri);
         apiEndpoint.setInterval(interval);
         apiEndpoint = apiEndpointRepository.save(apiEndpoint);
+        scheduledTasks.cancel(apiEndpoint);
         sendRequest(apiEndpoint);
+        scheduledTasks.schedule(apiEndpoint, this::sendRequest);
     }
 }
