@@ -1,4 +1,5 @@
-import { memo, useState } from "react"
+import {memo, useState} from "react"
+import {makeRequest} from "../utils/restGateway.jsx";
 
 // Full class names are listed so Tailwind's compiler can detect them.
 const CLASS_STYLES = [
@@ -83,7 +84,7 @@ function IconButton({ label, icon, onClick, disabled, tone = "neutral" }) {
             title={label}
             onClick={onClick}
             disabled={disabled}
-            className={`rounded-md p-1.5 focus:outline-none focus-visible:ring-2 disabled:opacity-50 ${TONES[tone]}`}
+            className={`rounded-md p-1 focus:outline-none focus-visible:ring-2 disabled:opacity-50 ${TONES[tone]}`}
         >
             <Icon path={ICONS[icon]} />
         </button>
@@ -91,7 +92,7 @@ function IconButton({ label, icon, onClick, disabled, tone = "neutral" }) {
 }
 
 const inputClass =
-    "h-8 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-gray-100"
+    "h-6 rounded-md border bg-white px-2 text-sm text-gray-900 focus:outline-none focus:ring-2 dark:bg-gray-800 dark:text-gray-100"
 
 /**
  * Props:
@@ -147,9 +148,11 @@ function ApiStatusCard({
         }
         setBusy(true)
         try {
-            await onSave(id, { uri: draftUri.trim(), interval: Number(draftInterval) })
+            const body = { uri: draftUri.trim(), interval: Number(draftInterval) }
+            await makeRequest('PUT', `${id}/edit`, body)
             setError(null)
             setMode("view")
+            onSave()
         } catch {
             setError("Saving failed. Try again.")
         } finally {
@@ -160,7 +163,8 @@ function ApiStatusCard({
     const confirmDelete = async () => {
         setBusy(true)
         try {
-            await onDelete(id)
+            await makeRequest('DELETE', `${id}/delete`, {})
+            onDelete(id)
         } catch {
             setError("Deleting failed. Try again.")
             setMode("view")
@@ -192,7 +196,7 @@ function ApiStatusCard({
 
     return (
         <article
-            className={`w-full rounded-lg border-2 border-l-8 bg-white px-4 py-2 shadow-sm dark:bg-gray-900 ${border}`}
+            className={`w-full rounded-lg border-2 border-l-8 px-4 py-2 shadow-sm dark:bg-gray-900 ${border}`}
         >
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
                 {/* Left: indicator, URI, timestamp / message */}
@@ -203,7 +207,7 @@ function ApiStatusCard({
               className={`h-3.5 w-3.5 shrink-0 rounded-full ring-4 ${dot} ${ring}`}
           />
                     <div className="min-w-0 flex-1">
-                        <div className="flex h-8 items-center">
+                        <div className="flex h-6 items-center">
                             {editing ? (
                                 <input
                                     type="url"
@@ -224,7 +228,7 @@ function ApiStatusCard({
                 </span>
                             )}
                         </div>
-                        <div className={`flex h-8 items-center text-sm ${messageClass}`}>
+                        <div className={`flex h-6 items-center text-sm ${messageClass}`}>
               <span className="truncate" role={error ? "alert" : undefined}>
                 {message}
               </span>
@@ -235,10 +239,10 @@ function ApiStatusCard({
                 {/* Right: status, response time, interval, buttons */}
                 <div className="flex items-center gap-4 md:justify-end">
                     <div className="md:min-w-[11rem] md:text-right">
-                        <div className={`flex h-8 items-center font-semibold md:justify-end ${text}`}>
+                        <div className={`flex h-6 items-center font-semibold md:justify-end ${text}`}>
                             {statusCode ? `${statusCode} ${label}` : label}
                         </div>
-                        <div className="flex h-8 items-center gap-1 text-sm text-gray-500 md:justify-end dark:text-gray-400">
+                        <div className="flex h-6 items-center gap-1 text-sm text-gray-500 md:justify-end dark:text-gray-400">
                             <span>{hasResponse ? `${Math.round(responseTime)} ms` : "n/a"}</span>
                             <span aria-hidden="true">{"\u00b7"}</span>
                             {editing ? (
@@ -263,7 +267,7 @@ function ApiStatusCard({
                         </div>
                     </div>
 
-                    <div className="flex w-[4.5rem] shrink-0 justify-end gap-1">
+                    <div className="flex w-[3.75rem] shrink-0 justify-end gap-1">
                         {mode === "view" && (
                             <>
                                 <IconButton label="Edit" icon="edit" onClick={startEdit} />

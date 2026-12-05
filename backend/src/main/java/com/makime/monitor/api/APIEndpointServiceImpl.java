@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -43,7 +44,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public void sendRequest(APIEndpoint apiEndpoint) {
-        apiEndpoint = apiEndpointRepository.findById(apiEndpoint.getId());
+        apiEndpoint = getAPIEndpoint(apiEndpoint.getId());
         HistoricResult historicResult = apiClient.makeRequest(apiEndpoint.getUri());
         apiEndpoint.setLastResponse(historicResult);
         historicResultRepository.save(historicResult);
@@ -67,7 +68,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public void removeAPIEndpoint(int id) {
-        APIEndpoint apiEndpoint = apiEndpointRepository.findById(id);
+        APIEndpoint apiEndpoint = getAPIEndpoint(id);
         scheduledTasks.cancel(apiEndpoint);
         apiEndpointRepository.delete(apiEndpoint);
         log.info("API Endpoint deleted for {}", apiEndpoint.getUri());
@@ -80,7 +81,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public APIEndpoint getAPIEndpoint(int id) {
-        return apiEndpointRepository.findById(id);
+        return apiEndpointRepository.findById(id).orElse(null);
     }
 
     @Override
