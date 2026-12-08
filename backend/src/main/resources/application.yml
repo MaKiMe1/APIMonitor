@@ -10,10 +10,10 @@ spring:
       ddl-auto: update
     show-sql: false
 server:
-  port: 8080
+  port: ${BACKEND_PORT}
 logging:
   level:
     ROOT: INFO
 app:
   cors:
-    allowed-origins: http://localhost:5173
+    allowed-origins: ${VITE_CLIENT_URL}

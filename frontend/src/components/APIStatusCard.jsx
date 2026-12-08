@@ -178,7 +178,6 @@ function ApiStatusCard({
         ? "border-red-500 focus:ring-red-500/30"
         : "border-gray-300 focus:border-blue-500 focus:ring-blue-500/30 dark:border-gray-600"
 
-    // The second line on the left keeps its height in every mode.
     let message = formatTimestamp(timestamp)
     let messageClass = "text-gray-500 dark:text-gray-400"
     if (error) {
@@ -196,7 +195,6 @@ function ApiStatusCard({
             className={`w-full rounded-lg border-2 border-l-8 px-4 py-2 shadow-sm dark:bg-gray-900 ${border}`}
         >
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
-                {/* Left: indicator, URI, timestamp / message */}
                 <div className="flex min-w-0 flex-1 items-center gap-4">
           <span
               role="img"
@@ -233,7 +231,6 @@ function ApiStatusCard({
                     </div>
                 </div>
 
-                {/* Right: status, response time, interval, buttons */}
                 <div className="flex items-center gap-4 md:justify-end">
                     <div className="md:min-w-44 md:text-right">
                         <div className={`flex h-6 items-center font-semibold md:justify-end ${text}`}>
