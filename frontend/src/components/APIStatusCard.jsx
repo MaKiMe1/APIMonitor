@@ -1,7 +1,7 @@
 import {memo, useState} from "react"
 import {makeRequest} from "../utils/restGateway.jsx";
+import {toast} from "react-toastify";
 
-// Full class names are listed so Tailwind's compiler can detect them.
 const CLASS_STYLES = [
     { label: "No response", dot: "bg-gray-500", ring: "ring-gray-500/25", border: "border-l-gray-500", text: "text-gray-600 dark:text-gray-400" },
     { label: "Informational", dot: "bg-blue-600", ring: "ring-blue-600/25", border: "border-l-blue-600", text: "text-blue-700 dark:text-blue-400" },
@@ -151,7 +151,7 @@ function ApiStatusCard({
             setError(null)
             setMode("view")
         } catch {
-            setError("Saving failed. Try again.")
+            toast.error("Saving failed. Try again.")
         } finally {
             setBusy(false)
         }
@@ -162,8 +162,9 @@ function ApiStatusCard({
         try {
             await makeRequest('DELETE', `/${id}/delete`, {})
         } catch {
-            setError("Deleting failed. Try again.")
+            toast.error("Deleting failed. Try again.")
             setMode("view")
+        } finally {
             setBusy(false)
         }
     }

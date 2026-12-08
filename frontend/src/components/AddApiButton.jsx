@@ -79,22 +79,9 @@ export default function AddApiButton() {
         let response
         try {
             response = await makeRequest('POST', '/add', {uri: uri.trim(), interval: Number(interval)})
-            // const response = await fetch(endpoint, {
-            //     method: "POST",
-            //     headers: { "Content-Type": "application/json" },
-            //     body: JSON.stringify({ uri: uri.trim(), intervalSeconds: Number(interval) }),
-            // });
-            // if (!response.ok) {
-            //     setError(`Saving failed (status ${response.status}).`);
-            //     return;
-            // }
-            // const created = await response.json().catch(() => null);
-            // onCreated?.(created);
-            debugger
             setOpen(false)
             toast.success("New API Endpoint created!")
-        } catch(error) {
-            debugger
+        } catch {
             setUrlError(response.url)
             setIntervalError(response.interval)
         } finally {
@@ -211,7 +198,3 @@ export default function AddApiButton() {
         </>
     );
 }
-
-// Example usage:
-//
-// <AddApiButton endpoint="http://localhost:8080/api/monitors" />

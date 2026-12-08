@@ -16,15 +16,13 @@ export function useWebsocket(url, onMessage) {
 
         const connect = () => {
             websocket = new WebSocket(url)
-            // const sync = () => {setReadyState(WebSwebsocket.readyState)}
-            // sync()
+
             setReadyState(WebSocket.CONNECTING)
-            websocket.onopen = () => {setReadyState(WebSocket.OPEN);}
+            websocket.onopen = () => {setReadyState(WebSocket.OPEN)}
             websocket.onmessage = (e) => {onMessageRef.current(e)}
             websocket.onclose = () => {
-                // setReadyState(WebSocket.CLOSED)
-
-                // if (!closed) timer = setTimeout(connect, 10000)
+                setReadyState(WebSocket.CLOSING)
+                if (!closed && !timer) timer = setTimeout(connect, 10000)
             }
         }
 
@@ -35,7 +33,7 @@ export function useWebsocket(url, onMessage) {
             clearTimeout(timer)
             websocket.close()
         }
-    })
+    }, [url])
 
     return readyState
 }

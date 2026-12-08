@@ -10,17 +10,18 @@ function App() {
     const [ apis, setApis ] = useState({})
 
     const onmessage = (e) => {
-        const {type, payload} = JSON.parse(e.data)
-
+        const {type, message} = JSON.parse(e.data)
+        
         const handlers = {
-            created: (data) => setApis((prev) => ({...prev, [data.id]: data})),
-            updated: ({data}) => setApis((prev) => ({...prev, [data.id]: data})),
-            deleted: ({data}) => setApis(() => {
-                delete apis[data.id]
-                return apis
+            created: (payload) => setApis((prev) => ({...prev, [payload.id]: payload})),
+            updated: (payload) => setApis((prev) => ({...prev, [payload.id]: payload})),
+            deleted: (payload) => setApis((prev) => {
+                const next = {...prev}
+                delete next[payload.id]
+                return next
             }),
         }
-        handlers[type]?.(payload)
+        handlers[type]?.(message)
     }
 
     const readyState = useWebsocket(`${import.meta.env.VITE_SOCKET_URL}/ws/endpoints`, onmessage)
