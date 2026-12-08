@@ -1,31 +1,35 @@
 import './index.css'
-import {useWebsocket} from "./hooks/useWebsocket.jsx";
-import ApiStatusCard from "./components/APIStatusCard.jsx";
-import {useCallback, useState} from "react";
-import {Statusbar} from "./components/Statusbar.jsx";
+import {useWebsocket} from "./hooks/useWebsocket.jsx"
+import ApiStatusCard from "./components/APIStatusCard.jsx"
+import {useState} from "react"
+import {Statusbar} from "./components/Statusbar.jsx"
+import AddApiButton from "./components/AddApiButton.jsx"
+import {ToastContainer} from "react-toastify"
 
 function App() {
     const [ apis, setApis ] = useState({})
 
     const onmessage = (e) => {
-        const payload = JSON.parse(e.data)
-        if (payload) setApis((prev) => ({ ...prev, [payload.id]: payload }))
+        const {type, payload} = JSON.parse(e.data)
+
+        const handlers = {
+            created: (data) => setApis((prev) => ({...prev, [data.id]: data})),
+            updated: ({data}) => setApis((prev) => ({...prev, [data.id]: data})),
+            deleted: ({data}) => setApis(() => {
+                delete apis[data.id]
+                return apis
+            }),
+        }
+        handlers[type]?.(payload)
     }
 
     const readyState = useWebsocket(`${import.meta.env.VITE_SOCKET_URL}/ws/endpoints`, onmessage)
-
-    // const handleSave = useCallback(async (id, changes) => {
-    //   await makeRequest('PUT', `${id}/endpoints`, changes)
-    // }, [])
-
-    const onDelete = useCallback(async (id) => {
-      setApis((prev) => { const next = { ...prev }; delete next[id]; return next; })
-    }, [])
 
   return (
       <>
           <Statusbar readyState={readyState}/>
           <div className="flex w-full flex-col gap-3">
+              <AddApiButton/>
               {Object.values(apis).map((api) => (
                   <ApiStatusCard key={api.id}
                                  id={api.id}
@@ -34,10 +38,14 @@ function App() {
                                  responseTime={api.elapsedTime}
                                  timestamp={api.timestamp}
                                  interval={api.interval}
-                                 onDelete={onDelete}
                   />
               ))}
           </div>
+          <ToastContainer
+            theme="dark"
+            pauseOnHover={false}
+            pauseOnFocusLoss={false}
+          />
       </>
   )
 }

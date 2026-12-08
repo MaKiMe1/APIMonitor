@@ -1,4 +1,4 @@
-package com.makime.monitor.websocket;
+package com.makime.monitor.websocket.message;
 
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.HistoricResult;
@@ -11,7 +11,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @Getter
 @Setter
-public class EndpointMessage {
+public class EndpointUpdateMessage implements EndpointMessage {
 
     private int id;
     private String uri;
@@ -20,12 +20,17 @@ public class EndpointMessage {
     private Instant timestamp;
     private int interval;
 
-    public EndpointMessage(APIEndpoint apiEndpoint, HistoricResult historicResult) {
+    public EndpointUpdateMessage(APIEndpoint apiEndpoint, HistoricResult historicResult) {
         this.id = apiEndpoint.getId();
         this.uri = apiEndpoint.getUri();
         this.status = historicResult.getStatus();
         this.elapsedTime = historicResult.getElapsedTime();
         this.timestamp = historicResult.getCreatedAt();
         this.interval = apiEndpoint.getInterval();
+    }
+
+    @Override
+    public MessageType type() {
+        return MessageType.UPDATED;
     }
 }

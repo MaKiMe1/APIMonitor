@@ -115,8 +115,6 @@ function ApiStatusCard({
                            statusCode,
                            responseTime,
                            timestamp,
-                           onSave,
-                           onDelete,
                        }) {
     const [mode, setMode] = useState("view") // "view" | "edit" | "confirmDelete"
     const [draftUri, setDraftUri] = useState(uri)
@@ -149,10 +147,9 @@ function ApiStatusCard({
         setBusy(true)
         try {
             const body = { uri: draftUri.trim(), interval: Number(draftInterval) }
-            await makeRequest('PUT', `${id}/edit`, body)
+            await makeRequest('PUT', `/${id}/edit`, body)
             setError(null)
             setMode("view")
-            onSave()
         } catch {
             setError("Saving failed. Try again.")
         } finally {
@@ -163,8 +160,7 @@ function ApiStatusCard({
     const confirmDelete = async () => {
         setBusy(true)
         try {
-            await makeRequest('DELETE', `${id}/delete`, {})
-            onDelete(id)
+            await makeRequest('DELETE', `/${id}/delete`, {})
         } catch {
             setError("Deleting failed. Try again.")
             setMode("view")
@@ -238,7 +234,7 @@ function ApiStatusCard({
 
                 {/* Right: status, response time, interval, buttons */}
                 <div className="flex items-center gap-4 md:justify-end">
-                    <div className="md:min-w-[11rem] md:text-right">
+                    <div className="md:min-w-44 md:text-right">
                         <div className={`flex h-6 items-center font-semibold md:justify-end ${text}`}>
                             {statusCode ? `${statusCode} ${label}` : label}
                         </div>
@@ -267,7 +263,7 @@ function ApiStatusCard({
                         </div>
                     </div>
 
-                    <div className="flex w-[3.75rem] shrink-0 justify-end gap-1">
+                    <div className="flex w-15 shrink-0 justify-end gap-1">
                         {mode === "view" && (
                             <>
                                 <IconButton label="Edit" icon="edit" onClick={startEdit} />

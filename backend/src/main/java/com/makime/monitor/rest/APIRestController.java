@@ -3,6 +3,7 @@ package com.makime.monitor.rest;
 import com.makime.monitor.api.shared.APIEndpointService;
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.dto.APIEndpointRequest;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +17,7 @@ public class APIRestController {
     private APIEndpointService apiEndpointService;
 
     @PostMapping("add")
-    public ResponseEntity<String> addAPIEndpoint(@RequestBody APIEndpointRequest apiEndpointRequest) {
+    public ResponseEntity<String> addAPIEndpoint(@Valid @RequestBody APIEndpointRequest apiEndpointRequest) {
         apiEndpointService.createAPIEndpoint(apiEndpointRequest.getUri(), apiEndpointRequest.getInterval());
         return ResponseEntity.ok("API Endpoint Created");
     }

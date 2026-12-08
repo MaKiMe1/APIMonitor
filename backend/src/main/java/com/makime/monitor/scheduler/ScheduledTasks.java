@@ -31,7 +31,7 @@ public class ScheduledTasks {
 
     public void cancel(APIEndpoint apiEndpoint) {
         if (apiEndpoint.getTask() != null) {
-            apiEndpoint.getTask().cancel(false);
+            apiEndpoint.getTask().cancel(true);
         }
         apiEndpoint.setTask(null);
     }

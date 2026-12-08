@@ -6,16 +6,16 @@ import com.makime.monitor.entity.HistoricResult;
 import com.makime.monitor.repository.APIEndpointRepository;
 import com.makime.monitor.repository.HistoricResultRepository;
 import com.makime.monitor.scheduler.ScheduledTasks;
-import com.makime.monitor.websocket.EndpointMessage;
+import com.makime.monitor.websocket.message.EndpointUpdateMessage;
 import com.makime.monitor.websocket.WebSocketHandler;
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -50,13 +50,14 @@ public class APIEndpointServiceImpl implements APIEndpointService {
         apiEndpointRepository.save(apiEndpoint);
         log.debug(historicResult.toString());
         try {
-            webSocketService.sendMessage(new EndpointMessage(apiEndpoint, historicResult));
+            webSocketService.sendMessage(new EndpointUpdateMessage(apiEndpoint, historicResult));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     @Override
+    @Transactional
     public void createAPIEndpoint(String uri, int interval) {
         APIEndpoint apiEndpoint = new APIEndpoint(uri, interval);
         apiEndpointRepository.save(apiEndpoint);
@@ -66,6 +67,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     }
 
     @Override
+    @Transactional
     public void removeAPIEndpoint(int id) {
         APIEndpoint apiEndpoint = getAPIEndpoint(id);
         scheduledTasks.cancel(apiEndpoint);
@@ -84,6 +86,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     }
 
     @Override
+    @Transactional
     public void updateAPIEndpoint(int id, String uri, int interval) {
         APIEndpoint apiEndpoint = getAPIEndpoint(id);
         if (apiEndpoint == null) return;

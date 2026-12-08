@@ -8,58 +8,34 @@ export function useWebsocket(url, onMessage) {
         onMessageRef.current = onMessage;
     }, [onMessage]);
 
-    let websocket
-    let timer
 
-    const connect = () => {
-        websocket = new WebSocket(url)
-        const sync = () => {setReadyState(websocket.readyState)}
-        sync()
-        debugger
-        websocket.onopen = () => {sync();debugger;}
-        websocket.onmessage = (e) => {onMessageRef.current(e)}
-        websocket.onclose = () => {
-            sync()
-            debugger
-            if (!closed) timer = setTimeout(connect, 5000)
+    useEffect(() => {
+        let websocket
+        let timer
+        let closed = false
+
+        const connect = () => {
+            websocket = new WebSocket(url)
+            // const sync = () => {setReadyState(WebSwebsocket.readyState)}
+            // sync()
+            setReadyState(WebSocket.CONNECTING)
+            websocket.onopen = () => {setReadyState(WebSocket.OPEN);}
+            websocket.onmessage = (e) => {onMessageRef.current(e)}
+            websocket.onclose = () => {
+                // setReadyState(WebSocket.CLOSED)
+
+                // if (!closed) timer = setTimeout(connect, 10000)
+            }
         }
-    }
 
-    connect()
+        connect()
 
-    // return () => {
-    //     closed = true
-    //     clearTimeout(timer)
-    //     websocket.close()
-    // }
-
-    // useEffect(() => {
-    //     let websocket
-    //     let timer
-    //     let closed = false
-    //
-    //     const connect = () => {
-    //         websocket = new WebSocket(url)
-    //         const sync = () => {setReadyState(websocket.readyState)}
-    //         sync()
-    //         debugger
-    //         websocket.onopen = () => {sync();debugger;}
-    //         websocket.onmessage = (e) => {onMessageRef.current(e)}
-    //         websocket.onclose = () => {
-    //             sync()
-    //             debugger
-    //             if (!closed) timer = setTimeout(connect, 5000)
-    //         }
-    //     }
-    //
-    //     connect()
-    //
-    //     return () => {
-    //         closed = true
-    //         clearTimeout(timer)
-    //         websocket.close()
-    //     }
-    // })
+        return () => {
+            closed = true
+            clearTimeout(timer)
+            websocket.close()
+        }
+    })
 
     return readyState
 }

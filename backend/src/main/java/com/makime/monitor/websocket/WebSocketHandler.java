@@ -1,5 +1,6 @@
 package com.makime.monitor.websocket;
 
+import com.makime.monitor.websocket.message.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
@@ -34,8 +35,9 @@ public class WebSocketHandler extends TextWebSocketHandler {
 
     public synchronized void sendMessage(EndpointMessage message) throws IOException {
         if (this.webSocketSession != null && this.webSocketSession.isOpen()) {
-            this.webSocketSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(message)));
+            this.webSocketSession.sendMessage(new TextMessage(objectMapper.writeValueAsString(new WsMessage(message.type().getName(), message))));
         }
     }
 
+    private record WsMessage(String type, EndpointMessage message) {}
 }
