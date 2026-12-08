@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.concurrent.ScheduledFuture;
-
 @Entity
 @NoArgsConstructor
 @Getter
@@ -20,9 +18,6 @@ public class APIEndpoint {
     private String uri;
 
     private int interval;
-
-    @Transient
-    private ScheduledFuture<?> task;
 
     @OneToOne
     private HistoricResult lastResponse;

@@ -8,8 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
 public class APIRestController {
 
@@ -23,7 +21,7 @@ public class APIRestController {
     }
 
     @PutMapping("{id}/edit")
-    public ResponseEntity<String> editAPIEndpoint(@PathVariable int id, @RequestBody APIEndpointRequest apiEndpointRequest) {
+    public ResponseEntity<String> editAPIEndpoint(@PathVariable int id, @Valid @RequestBody APIEndpointRequest apiEndpointRequest) {
         apiEndpointService.updateAPIEndpoint(id, apiEndpointRequest.getUri(), apiEndpointRequest.getInterval());
         return ResponseEntity.ok("API Endpoint Updated");
     }
@@ -32,11 +30,6 @@ public class APIRestController {
     public ResponseEntity<String> deleteAPIEndpoint(@PathVariable int id) {
         apiEndpointService.removeAPIEndpoint(id);
         return ResponseEntity.ok("API Endpoint Deleted");
-    }
-
-    @GetMapping("allendpoints")
-    public ResponseEntity<List<APIEndpoint>> getAllAPIEndpoints() {
-        return ResponseEntity.ok(apiEndpointService.getAllAPIEndpoints());
     }
 
     @GetMapping("endpoint/{id}")
@@ -48,9 +41,4 @@ public class APIRestController {
         return ResponseEntity.notFound().build();
     }
 
-    @PostMapping("monitor/start")
-    public ResponseEntity<String> startMonitoring() {
-
-        return ResponseEntity.ok("Monitoring started");
-    }
 }

@@ -6,8 +6,10 @@ import com.makime.monitor.entity.HistoricResult;
 import com.makime.monitor.repository.APIEndpointRepository;
 import com.makime.monitor.repository.HistoricResultRepository;
 import com.makime.monitor.scheduler.ScheduledTasks;
-import com.makime.monitor.websocket.message.EndpointUpdateMessage;
 import com.makime.monitor.websocket.WebSocketHandler;
+import com.makime.monitor.websocket.message.EndpointCreatedMessage;
+import com.makime.monitor.websocket.message.EndpointDeletedMessage;
+import com.makime.monitor.websocket.message.EndpointUpdateMessage;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +17,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ScheduledFuture;
 
 @Slf4j
 @Service
@@ -36,14 +41,18 @@ public class APIEndpointServiceImpl implements APIEndpointService {
     @Autowired
     private ScheduledTasks scheduledTasks;
 
+    private final Map<Integer, ScheduledFuture<?>> activeTasks = new HashMap<>();
+
     @PostConstruct
     public void init() {
         apiEndpointRepository.findAll().forEach(apiEndpoint ->
-            scheduledTasks.schedule(apiEndpoint, this::sendRequest));
+                    activeTasks.put(apiEndpoint.getId(), scheduledTasks.schedule(apiEndpoint, this::sendRequest))
+            );
     }
 
     @Override
     public void sendRequest(APIEndpoint apiEndpoint) {
+        historicResultRepository.delete(apiEndpoint.getLastResponse());
         HistoricResult historicResult = apiClient.makeRequest(apiEndpoint.getUri());
         apiEndpoint.setLastResponse(historicResult);
         historicResultRepository.save(historicResult);
@@ -62,17 +71,27 @@ public class APIEndpointServiceImpl implements APIEndpointService {
         APIEndpoint apiEndpoint = new APIEndpoint(uri, interval);
         apiEndpointRepository.save(apiEndpoint);
         sendRequest(apiEndpoint);
-        scheduledTasks.schedule(apiEndpoint, this::sendRequest);
+        activeTasks.put(apiEndpoint.getId(), scheduledTasks.schedule(apiEndpoint, this::sendRequest));
         log.info("new API Endpoint created for {}", uri);
+        try {
+            webSocketService.sendMessage(new EndpointCreatedMessage(apiEndpoint));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     @Transactional
     public void removeAPIEndpoint(int id) {
         APIEndpoint apiEndpoint = getAPIEndpoint(id);
-        scheduledTasks.cancel(apiEndpoint);
+        scheduledTasks.cancel(activeTasks.get(apiEndpoint.getId()));
         apiEndpointRepository.delete(apiEndpoint);
         log.info("API Endpoint deleted for {}", apiEndpoint.getUri());
+        try {
+            webSocketService.sendMessage(new EndpointDeletedMessage(apiEndpoint.getId()));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
@@ -82,7 +101,7 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public APIEndpoint getAPIEndpoint(int id) {
-        return apiEndpointRepository.findById(id).orElse(null);
+        return apiEndpointRepository.findById(id).orElseThrow();
     }
 
     @Override
@@ -93,8 +112,8 @@ public class APIEndpointServiceImpl implements APIEndpointService {
         apiEndpoint.setUri(uri);
         apiEndpoint.setInterval(interval);
         apiEndpoint = apiEndpointRepository.save(apiEndpoint);
-        scheduledTasks.cancel(apiEndpoint);
+        scheduledTasks.cancel(activeTasks.get(apiEndpoint.getId()));
         sendRequest(apiEndpoint);
-        scheduledTasks.schedule(apiEndpoint, this::sendRequest);
+        activeTasks.put(apiEndpoint.getId(), scheduledTasks.schedule(apiEndpoint, this::sendRequest));
     }
 }
