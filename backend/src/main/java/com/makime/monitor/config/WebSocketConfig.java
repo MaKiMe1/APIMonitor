@@ -2,6 +2,7 @@ package com.makime.monitor.config;
 
 import com.makime.monitor.websocket.WebSocketHandler;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
@@ -14,8 +15,11 @@ public class WebSocketConfig implements WebSocketConfigurer {
     @Autowired
     private WebSocketHandler webSocketHandler;
 
+    @Value("${app.cors.allowed-origins}")
+    String allowedOrigin;
+
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        registry.addHandler(webSocketHandler, "/ws/endpoints").setAllowedOrigins("http://localhost:5173");
+        registry.addHandler(webSocketHandler, "/ws/endpoints").setAllowedOrigins(allowedOrigin);
     }
 }

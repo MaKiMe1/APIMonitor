@@ -1,5 +1,6 @@
-package com.makime.monitor.api;
+package com.makime.monitor.rest;
 
+import com.makime.monitor.api.APIClient;
 import com.makime.monitor.api.shared.APIEndpointService;
 import com.makime.monitor.entity.APIEndpoint;
 import com.makime.monitor.entity.HistoricResult;
@@ -52,11 +53,12 @@ public class APIEndpointServiceImpl implements APIEndpointService {
 
     @Override
     public void sendRequest(APIEndpoint apiEndpoint) {
-        historicResultRepository.delete(apiEndpoint.getLastResponse());
+        HistoricResult oldResult = apiEndpoint.getLastResponse();
         HistoricResult historicResult = apiClient.makeRequest(apiEndpoint.getUri());
         apiEndpoint.setLastResponse(historicResult);
         historicResultRepository.save(historicResult);
         apiEndpointRepository.save(apiEndpoint);
+        if (oldResult != null) historicResultRepository.delete(oldResult);
         log.debug(historicResult.toString());
         try {
             webSocketService.sendMessage(new EndpointUpdateMessage(apiEndpoint, historicResult));
