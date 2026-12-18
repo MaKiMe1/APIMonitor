@@ -9,6 +9,9 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: false
+  config:
+    import:
+      optional:file:../.env[.properties]
 server:
   port: ${BACKEND_PORT}
 logging:
